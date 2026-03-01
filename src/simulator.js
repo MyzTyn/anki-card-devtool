@@ -73,6 +73,56 @@ function renderClozeMarkup(sourceText, side, activeClozeNumber = 1) {
   );
 }
 
+function buildTypeAnswerDiff(expectedRaw, typedRaw) {
+  const expected = String(expectedRaw ?? "").trim();
+  const typed = String(typedRaw ?? "").trim();
+
+  if (typed.length > 0 && typed === expected) {
+    const matched = typed
+      .split("")
+      .map((char) => `<span class="typeGood">${escapeHtml(char)}</span>`)
+      .join("");
+    return `<span class="typeLine typeTyped">${matched}</span>`;
+  }
+
+  const maxLength = Math.max(expected.length, typed.length);
+
+  const typedLine = [];
+  const answerLine = [];
+
+  for (let index = 0; index < maxLength; index += 1) {
+    const typedChar = typed[index] ?? "";
+    const expectedChar = expected[index] ?? "";
+
+    if (typedChar && expectedChar && typedChar === expectedChar) {
+      typedLine.push(`<span class="typeGood">${escapeHtml(typedChar)}</span>`);
+      answerLine.push(
+        `<span class="typeGood">${escapeHtml(expectedChar)}</span>`,
+      );
+      continue;
+    }
+
+    if (typedChar) {
+      typedLine.push(`<span class="typeBad">${escapeHtml(typedChar)}</span>`);
+    } else if (expectedChar) {
+      typedLine.push('<span class="typeMissed">-</span>');
+    }
+
+    if (expectedChar) {
+      answerLine.push(
+        `<span class="typeMissed">${escapeHtml(expectedChar)}</span>`,
+      );
+    }
+  }
+
+  const typedHtml = typedLine.join("") || '<span class="typeMissed">-</span>';
+  const answerHtml =
+    answerLine.join("") ||
+    `<span class="typeMissed">${escapeHtml(expected)}</span>`;
+
+  return `<span class="typeLine typeTyped">${typedHtml}</span><br><span class="typeArrow">↓</span><br><span class="typeLine typeExpected">${answerHtml}</span>`;
+}
+
 export function replaceFields(template, data, side, typedAnswer) {
   let output = applyConditionals(template, data);
 
@@ -102,19 +152,11 @@ export function replaceFields(template, data, side, typedAnswer) {
 
   if (side === "front") {
     const typeInput = `<input id="typeInput" type="text" placeholder="Type answer..." value="${escapeHtml(typedAnswer)}" />`;
-    output = output.replace(/{{\s*type:reading\s*}}/g, typeInput);
+    output = output.replace(/{{\s*type:[a-zA-Z0-9_]+\s*}}/g, typeInput);
   } else {
-    const expected = data.reading ?? "";
-    const normalizedExpected = String(expected).trim();
-    const normalizedTyped = String(typedAnswer).trim();
-    const isCorrect =
-      normalizedTyped.length > 0 && normalizedTyped === normalizedExpected;
-
-    const resultHtml = isCorrect
-      ? `<span class="typeGood">${escapeHtml(typedAnswer)}</span>`
-      : `<span class="typeBad">${escapeHtml(typedAnswer)}</span> <span class="typeMissed">${escapeHtml(expected)}</span>`;
-
-    output = output.replace(/{{\s*type:reading\s*}}/g, resultHtml);
+    output = output.replace(/{{\s*type:([a-zA-Z0-9_]+)\s*}}/g, (_, fieldName) =>
+      buildTypeAnswerDiff(data[fieldName] ?? "", typedAnswer),
+    );
   }
 
   return output;
@@ -158,11 +200,14 @@ document.body.addEventListener('click', (event) => {
 </script>`
       : "";
 
+  const fallbackTypeStyle = `.typeLine{display:inline-block;margin:2px 0;letter-spacing:.02em}.typeArrow{display:inline-block;margin:2px 0;color:#64748b}.typeGood,.typeBad,.typeMissed{display:inline-block;padding:0 2px;border-radius:0}.typeGood{color:#166534;background:#dcfce7}.typeBad{color:#991b1b;background:#fee2e2}.typeMissed{color:#475569;background:#e2e8f0}`;
+
   return `<!doctype html>
 <html>
   <head>
     <meta charset="UTF-8" />
     <style>${style}</style>
+    <style>${fallbackTypeStyle}</style>
   </head>
   <body class="card card1">
     ${html}

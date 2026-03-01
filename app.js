@@ -149,8 +149,27 @@ function saveProject() {
     formatAllEditors(editors);
     const project = getProjectData();
     const projects = getStoredProjects();
+    const typedName = String(getProjectNameInput().value || "").trim();
+    const currentName = state.currentProjectName;
 
-    let projectName = state.currentProjectName;
+    let projectName = currentName;
+
+    if (!projectName && typedName) {
+      projectName = typedName;
+    }
+
+    if (projectName && typedName && typedName !== projectName) {
+      if (projects[typedName]) {
+        setStatus(`Project name already exists: ${typedName}`);
+        return;
+      }
+
+      if (projects[projectName]) {
+        delete projects[projectName];
+      }
+      projectName = typedName;
+    }
+
     if (!projectName) {
       projectName = getNextDefaultProjectName(projects);
     }
