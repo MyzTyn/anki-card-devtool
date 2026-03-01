@@ -2,6 +2,10 @@
 
 A local web tool to develop and preview Anki card templates.
 
+## Live Demo
+
+Visit: https://myztyn.github.io/anki-card-devtool/
+
 ## What it does
 
 - Edit `front.html`, `back.html`, `style.css`, and `data.json`
@@ -25,7 +29,7 @@ Open: http://localhost:5173/index.html
 
 ## Shortcuts
 
-- `Cmd/Ctrl + S`: Save project (or Save As when no active project yet)
+- `Cmd/Ctrl + S`: Save project
 - `Cmd/Ctrl + Shift + F`: Format active editor
 
 ## Project structure
