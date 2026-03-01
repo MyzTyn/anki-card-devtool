@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anki Card Dev Tool</title>
+    <link rel="stylesheet" href="app.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ext-language_tools.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ext-beautify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Anki Card Dev Tool</h1>
+      <p>Edit front/back/style, simulate with data, and export files.</p>
+      <div class="shortcut-hints" aria-label="Keyboard shortcuts">
+        <span class="hint-pill">⌘/Ctrl + S Save project</span>
+        <span class="hint-pill">⌘/Ctrl + Shift + F Format active editor</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="left-panel">
+        <div class="panel-head">Workspace</div>
+        <div class="toolbar">
+          <button id="newProjectBtn" type="button">New</button>
+          <input id="projectNameInput" type="text" placeholder="Project name" />
+          <select id="projectSelect" aria-label="Saved projects"></select>
+          <button id="saveProjectBtn" type="button">Save</button>
+          <button id="deleteProjectBtn" type="button">Delete</button>
+          <button id="formatCodeBtn" type="button">Format Code</button>
+          <button id="runPreviewBtn" type="button">Refresh Preview</button>
+        </div>
+
+        <div class="editor-tabs" role="tablist">
+          <button class="tab is-active" data-tab="front" type="button">
+            front.html
+          </button>
+          <button class="tab" data-tab="back" type="button">back.html</button>
+          <button class="tab" data-tab="style" type="button">style.css</button>
+          <button class="tab" data-tab="data" type="button">data.json</button>
+        </div>
+
+        <div class="editor-wrap">
+          <div class="editor-pane is-active" data-pane="front">
+            <div id="frontEditor" class="editor"></div>
+          </div>
+          <div class="editor-pane" data-pane="back">
+            <div id="backEditor" class="editor"></div>
+          </div>
+          <div class="editor-pane" data-pane="style">
+            <div id="styleEditor" class="editor"></div>
+          </div>
+          <div class="editor-pane" data-pane="data">
+            <div id="dataEditor" class="editor"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="right-panel">
+        <div class="panel-head">Preview and Export</div>
+        <div class="preview-controls">
+          <button id="showFrontBtn" type="button">Front</button>
+          <button id="showBackBtn" type="button">Back</button>
+          <button id="flipBtn" type="button">Flip</button>
+          <div class="spacer"></div>
+          <button id="exportFrontBtn" type="button">Export front.html</button>
+          <button id="exportBackBtn" type="button">Export back.html</button>
+          <button id="exportStyleBtn" type="button">Export style.css</button>
+          <button id="exportBuildBtn" type="button">
+            Export Optimized (3 files)
+          </button>
+        </div>
+
+        <div class="status-row">
+          <span id="statusText">Ready</span>
+        </div>
+
+        <div class="preview-wrap">
+          <iframe id="previewFrame" title="Anki Preview"></iframe>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
